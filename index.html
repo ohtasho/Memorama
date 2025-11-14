@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memorama Club de Pollos</title>
+
+<style>
+:root{
+  --bg:#050814;
+  --panel:#15182a;
+  --text:#f7f7ff;
+  --muted:#9aa3b2;
+  --accent:#ff4d7a;
+  --accent-soft:#ff86a3;
+  --good:#38d39f;
+  --bad:#ff3b30;
+  --card-face:#11162c;
+  --radius:18px;
+  --shadow:0 12px 30px rgba(0,0,0,.35);
+  --gap:16px;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  background:
+    radial-gradient(1200px 600px at 80% -10%, #3a305f 0%, #15182a 45%, #050711 80%) no-repeat,
+    radial-gradient(900px 600px at -10% 120%, #33294f 0%, #14172a 60%, #050711 100%) no-repeat,
+    var(--bg);
+  color:var(--text);
+}
+
+/* HEADER */
+
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:18px 22px 6px;
+  gap:16px;
+}
+
+.header-left{
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.logo-page{
+  width:60px;
+  height:60px;
+  border-radius:18px;
+  background:radial-gradient(circle at 30% 0%, #ffffff 0%, #ffe6ef 30%, #ff4d7a 90%);
+  box-shadow:0 12px 26px rgba(255,77,122,.7);
+  padding:6px;
+  object-fit:contain;
+  animation:logoFloat 3.5s ease-in-out infinite;
+}
+
+@keyframes logoFloat{
+  0%,100%{transform:translateY(0);}
+  50%{transform:translateY(-3px);}
+}
+
+.title-block small{
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.16em;
+  color:var(--muted);
+}
+.title-block h1{
+  margin:2px 0 4px;
+  font-size:1.4rem;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  padding:3px 10px;
+  border-radius:999px;
+  font-size:.78rem;
+  background:linear-gradient(135deg,var(--good),#8cfad3);
+  color:#041012;
+  font-weight:600;
+  box-shadow:0 6px 16px rgba(56,211,159,.7);
+}
+
+.header-right{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:8px;
+}
+
+.stats{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  padding:8px 12px;
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(21,24,42,.96),rgba(10,12,26,.96));
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:var(--shadow);
+  font-size:.86rem;
+}
+
+.stats span.label{
+  color:var(--muted);
+}
+
+.stats b{
+  font-weight:600;
+}
+
+/* tiempo bajo */
+.time-low{
+  color:var(--bad);
+  animation:timePulse .8s ease-in-out infinite;
+}
+@keyframes timePulse{
+  0%,100%{transform:scale(1);}
+  50%{transform:scale(1.12);}
+}
+
+.fouls{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+
+.foul-chip{
+  width:16px;
+  height:22px;
+  border-radius:5px;
+  opacity:.18;
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 0 0 rgba(0,0,0,0);
+  transition:.18s ease;
+}
+.foul-yellow{background:#ffd633;}
+.foul-red{background:#ff3b30;}
+
+.foul-chip.on{
+  opacity:1;
+  box-shadow:0 0 14px rgba(255,214,51,.9);
+}
+.foul-red.on{
+  box-shadow:0 0 16px rgba(255,59,48,.95);
+}
+
+.foul-chip.pulse{
+  animation:foulPulse .45s ease-out;
+}
+@keyframes foulPulse{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.25);}
+  100%{transform:scale(1);}
+}
+
+.buttons{
+  display:flex;
+  gap:8px;
+}
+
+button{
+  border:none;
+  border-radius:12px;
+  padding:7px 14px;
+  font-size:.85rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:.17s transform ease,.17s filter ease,.17s box-shadow ease;
+}
+
+.btn-secondary{
+  background:linear-gradient(135deg,#262a45,#181a30);
+  color:var(--text);
+  box-shadow:0 6px 16px rgba(0,0,0,.5);
+}
+.btn-primary{
+  background:radial-gradient(circle at 30% 0%, #ffe5ed 0%, var(--accent) 55%, #7c1733 100%);
+  color:#fff;
+  box-shadow:0 8px 22px rgba(255,77,122,.7);
+}
+button:hover{filter:brightness(1.06);}
+button:active{transform:translateY(1px) scale(.98);}
+
+/* GRID */
+
+.grid{
+  width:100%;
+  max-width:880px;
+  margin:18px auto 40px;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:var(--gap);
+  padding:0 18px 40px;
+}
+
+/* CARD */
+
+.card{
+  width:100%;
+  aspect-ratio:1/1;
+  position:relative;
+  cursor:pointer;
+  perspective:900px;
+}
+
+.face{
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 10% 0%, #262a49 0%, #15182a 55%, #050713 100%);
+  border-radius:var(--radius);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  backface-visibility:hidden;
+  transition:
+    transform .45s cubic-bezier(.22,.61,.36,1),
+    box-shadow .25s ease,
+    opacity .2s ease;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+.front img{
+  width:70%;
+  height:70%;
+  object-fit:contain;
+  filter:drop-shadow(0 8px 18px rgba(0,0,0,.8));
+}
+
+.back{
+  transform:rotateY(180deg);
+  background:#ffffff;
+}
+.back img{
+  width:80%;
+  height:80%;
+  object-fit:contain;
+  filter:drop-shadow(0 10px 22px rgba(0,0,0,.75));
+}
+
+/* hover mientras está boca abajo */
+.card:not(.flipped):not(.matched):hover .front{
+  box-shadow:0 16px 30px rgba(0,0,0,.6);
+  transform:translateY(-2px);
+}
+
+/* flip */
+.card.flipped .front{
+  transform:rotateY(180deg);
+}
+.card.flipped .back{
+  transform:rotateY(0deg);
+}
+
+/* matched: pulso verde */
+.card.matched .back{
+  box-shadow:0 0 0 2px rgba(56,211,159,.8),0 0 26px rgba(56,211,159,.9);
+  animation:matchPulse .6s ease-out;
+}
+@keyframes matchPulse{
+  0%{transform:scale(1);}
+  40%{transform:scale(1.05);}
+  100%{transform:scale(1);}
+}
+
+/* error: pequeño shake */
+.card.wrong{
+  animation:shake .35s ease;
+}
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-4px);}
+  50%{transform:translateX(4px);}
+  75%{transform:translateX(-2px);}
+}
+
+/* RESPONSIVE */
+@media (max-width:768px){
+  header{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .header-right{
+    align-items:flex-start;
+  }
+  .grid{
+    padding-inline:12px;
+    gap:12px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="header-left">
+    <img src="img/logo_pagina.png" class="logo-page" alt="Club de Pollos">
+    <div class="title-block">
+      <small>Memorama</small>
+      <h1>Club de Pollos</h1>
+      <span class="badge">Modo contrarreloj</span>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="stats">
+      <span class="label">Tiempo:</span>
+      <b id="time">00:20</b>
+      <span class="label">Movs:</span>
+      <b id="moves">0</b>
+      <span class="label">Pares:</span>
+      <b id="pairs">0</b>
+
+      <div class="fouls">
+        <span class="label">Faltas:</span>
+        <div class="foul-chip foul-yellow" id="f1"></div>
+        <div class="foul-chip foul-yellow" id="f2"></div>
+        <div class="foul-chip foul-red" id="f3"></div>
+      </div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn-secondary" id="previewBtn">Vista previa</button>
+      <button class="btn-primary" id="resetBtn">Reiniciar</button>
+    </div>
+  </div>
+</header>
+
+<main class="grid" id="grid"></main>
+
+<script>
+/* ==========================
+   CARTAS (MISMAS RUTAS)
+========================== */
+const CARDS = [
+  {pairId:'delicioso', src:'img/delicioso_rojo.png'},
+  {pairId:'delicioso', src:'img/delicioso_blanco.png'},
+
+  {pairId:'pure', src:'img/pure_rojo.png'},
+  {pairId:'pure', src:'img/pure_blanco.png'},
+
+  {pairId:'pierna', src:'img/pierna_rojo.png'},
+  {pairId:'pierna', src:'img/pierna_blanco.png'},
+
+  {pairId:'panecitos', src:'img/panecitos_rojo.png'},
+  {pairId:'panecitos', src:'img/panecitos_blanco.png'},
+
+  {pairId:'sabroso', src:'img/sabroso_rojo.png'},
+  {pairId:'sabroso', src:'img/sabroso_blanco.png'},
+
+  {pairId:'pollo_musculoso', src:'img/pollo_musculoso_rojo.png'},
+  {pairId:'pollo_musculoso', src:'img/pollo_musculoso_blanco.png'}
+];
+
+const TOTAL_PARES = CARDS.length / 2;
+
+/* ESTADO */
+let first = null;
+let lock = false;
+let moves = 0;
+let pairs = 0;
+let fouls = 0;
+let timeLeft = 20;
+let timerId = null;
+
+/* DOM */
+const grid       = document.getElementById("grid");
+const timeEl     = document.getElementById("time");
+const movesEl    = document.getElementById("moves");
+const pairsEl    = document.getElementById("pairs");
+const f1         = document.getElementById("f1");
+const f2         = document.getElementById("f2");
+const f3         = document.getElementById("f3");
+const previewBtn = document.getElementById("previewBtn");
+const resetBtn   = document.getElementById("resetBtn");
+
+/* HUD */
+function updateHUD(){
+  timeEl.textContent  = `00:${String(timeLeft).padStart(2,"0")}`;
+  movesEl.textContent = moves;
+  pairsEl.textContent = pairs;
+
+  // tiempo bajo
+  if(timeLeft <= 5){
+    timeEl.classList.add("time-low");
+  }else{
+    timeEl.classList.remove("time-low");
+  }
+
+  f1.classList.toggle("on", fouls >= 1);
+  f2.classList.toggle("on", fouls >= 2);
+  f3.classList.toggle("on", fouls >= 3);
+}
+
+/* TIMER */
+function startTimer(){
+  if(timerId) return;
+  timerId = setInterval(()=>{
+    timeLeft--;
+    updateHUD();
+    if(timeLeft <= 0){
+      clearInterval(timerId);
+      timerId = null;
+      lock = true;
+      alert("⏰ Se acabó el tiempo");
+    }
+  },1000);
+}
+
+/* TABLERO */
+function buildBoard(){
+  grid.innerHTML = "";
+  const shuffled = [...CARDS].sort(()=>Math.random()-0.5);
+
+  shuffled.forEach((c,i)=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    card.dataset.id = i;
+    card.dataset.pair = c.pairId;
+
+    card.innerHTML = `
+      <div class="face front">
+        <img src="img/logo_atras.png" alt="Club de Pollos">
+      </div>
+      <div class="face back">
+        <img src="${c.src}" alt="Carta ${c.pairId}">
+      </div>
+    `;
+
+    card.addEventListener("click", ()=>handleFlip(card));
+    grid.appendChild(card);
+  });
+}
+
+/* RESET */
+function resetGame(){
+  clearInterval(timerId);
+  timerId   = null;
+  first     = null;
+  lock      = false;
+  moves     = 0;
+  pairs     = 0;
+  fouls     = 0;
+  timeLeft  = 20;
+  buildBoard();
+  updateHUD();
+}
+
+/* FLIP LOGIC */
+function handleFlip(card){
+  if(lock) return;
+  if(card.classList.contains("flipped") || card.classList.contains("matched")) return;
+
+  if(!timerId) startTimer();
+
+  card.classList.add("flipped");
+
+  if(!first){
+    first = card;
+    return;
+  }
+
+  const second = card;
+  moves++;
+  updateHUD();
+
+  const match = first.dataset.pair === second.dataset.pair;
+
+  if(match){
+    first.classList.add("matched");
+    second.classList.add("matched");
+    pairs++;
+    updateHUD();
+    first = null;
+
+    if(pairs === TOTAL_PARES){
+      clearInterval(timerId);
+      timerId = null;
+      setTimeout(()=>alert(`🏆 ¡Ganaste! Movimientos: ${moves}`), 350);
+    }
+  }else{
+    fouls++;
+    updateHUD();
+
+    // animación de error
+    first.classList.add("wrong");
+    second.classList.add("wrong");
+
+    // pulso en la falta
+    const foulChip = fouls === 1 ? f1 : fouls === 2 ? f2 : f3;
+    if(foulChip){
+      foulChip.classList.add("pulse");
+      setTimeout(()=>foulChip.classList.remove("pulse"),400);
+    }
+
+    lock = true;
+
+    if(fouls >= 3){
+      setTimeout(()=>{
+        first.classList.remove("flipped","wrong");
+        second.classList.remove("flipped","wrong");
+        first = null;
+        clearInterval(timerId);
+        timerId = null;
+        alert("🟥 Tarjeta roja\nTe equivocaste 3 veces.");
+      },700);
+    }else{
+      setTimeout(()=>{
+        first.classList.remove("flipped","wrong");
+        second.classList.remove("flipped","wrong");
+        first = null;
+        lock = false;
+      },700);
+    }
+  }
+}
+
+/* VISTA PREVIA 2s */
+previewBtn.addEventListener("click", ()=>{
+  if(lock) return;
+  const cards = document.querySelectorAll(".card");
+  if(!cards.length) return;
+
+  lock = true;
+  cards.forEach(c=>c.classList.add("flipped"));
+
+  setTimeout(()=>{
+    cards.forEach(c=>c.classList.remove("flipped"));
+    lock = false;
+    if(!timerId){
+      startTimer();
+    }
+  },2000);
+});
+
+/* REINICIO */
+resetBtn.addEventListener("click", resetGame);
+
+/* INICIO */
+resetGame();
+</script>
+
+</body>
+</html>
